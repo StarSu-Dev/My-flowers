@@ -1,0 +1,881 @@
+:root {
+  --bg-1: #020814;
+  --bg-2: #071627;
+  --bg-3: #10253a;
+  --cyan-glow: rgba(83, 187, 220, 0.18);
+  --rose-glow: rgba(242, 127, 153, 0.16);
+  --petal-1: #ffe0d2;
+  --petal-2: #ffc0a8;
+  --petal-3: #f39e8d;
+  --petal-4: #ea7f82;
+  --petal-5: #d95d73;
+  --petal-6: #ffcfc0;
+  --petal-7: #ffb39f;
+  --stem-1: #113a2d;
+  --stem-2: #0a251d;
+  --leaf-1: #8ad5b8;
+  --leaf-2: #2ca687;
+  --leaf-3: #205f7d;
+  --leaf-4: #183954;
+  --scene-h: 100vh;
+  --drift-x: 0px;
+  --drift-y: 0px;
+  --touch-x: 0px;
+  --touch-y: 0px;
+  --touch-scale: 1;
+  --touch-rotate: 0deg;
+  --bend-x: 0px;
+  --bend-y: 0px;
+  --bend-rotate: 0deg;
+  --stem-angle: 0deg;
+  --flower-scale-base: 1;
+  --glow-boost: 1;
+  --core-pulse: 1;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 26%, rgba(255, 182, 170, 0.08), transparent 16%),
+    radial-gradient(circle at 50% 82%, var(--cyan-glow), transparent 24%),
+    linear-gradient(180deg, var(--bg-1), var(--bg-2) 48%, var(--bg-3));
+}
+
+.scene {
+  position: relative;
+  min-height: var(--scene-h);
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  isolation: isolate;
+}
+
+.back-glow,
+.ambient {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(28px);
+  z-index: -2;
+  pointer-events: none;
+}
+
+.back-glow {
+  inset: auto 50% 10%;
+  width: min(86vw, 480px);
+  aspect-ratio: 1;
+  transform: translateX(-50%) scale(var(--glow-boost));
+  background: radial-gradient(circle, rgba(96, 188, 217, 0.18), transparent 70%);
+  animation: aura-breathe 7s ease-in-out infinite;
+}
+
+.ambient-a {
+  width: min(38vw, 220px);
+  height: min(38vw, 220px);
+  top: 16%;
+  left: 16%;
+  background: rgba(255, 167, 183, 0.1);
+  animation: ambient-float 8s ease-in-out infinite;
+}
+
+.ambient-b {
+  width: min(32vw, 180px);
+  height: min(32vw, 180px);
+  right: 12%;
+  bottom: 24%;
+  background: rgba(79, 182, 207, 0.1);
+  animation: ambient-float 10s ease-in-out infinite reverse;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.016) 1px, transparent 1px);
+  background-size: 4px 4px;
+  mix-blend-mode: soft-light;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.flower-stage {
+  position: relative;
+  width: min(96vw, 620px);
+  height: min(92svh, 920px);
+  display: grid;
+  place-items: end center;
+  touch-action: none;
+}
+
+.bouquet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.flower {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(58vw, 270px);
+  height: min(82svh, 660px);
+  transform-origin: 50% 100%;
+  transform:
+    translate3d(calc(-50% + var(--base-x, 0px) + var(--drift-x) + var(--touch-x)), calc(var(--base-y, 0px) + var(--drift-y) + var(--touch-y)), 0)
+    scale(calc(var(--flower-scale-base) * var(--touch-scale)));
+  will-change: transform;
+}
+
+.flower-center {
+  z-index: 3;
+  --base-x: 0px;
+  --base-y: -26px;
+  --stem-angle: 0deg;
+  --flower-scale-base: 1;
+  --head-tilt: 0deg;
+}
+
+.flower-left {
+  z-index: 2;
+  --base-x: -68px;
+  --base-y: 12px;
+  --stem-angle: 10deg;
+  --flower-scale-base: 0.97;
+  --head-tilt: -12deg;
+  --bend-factor: 0.72;
+}
+
+.flower-right {
+  z-index: 1;
+  --base-x: 68px;
+  --base-y: 16px;
+  --stem-angle: -10deg;
+  --flower-scale-base: 0.96;
+  --head-tilt: 12deg;
+  --bend-factor: 0.72;
+}
+
+.flower-center {
+  --bend-factor: 1;
+}
+
+.bloom {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  width: 76%;
+  height: 36%;
+  transform: translateX(calc(-50% + (var(--bend-x) * var(--bend-factor, 1)))) translateY(calc(var(--bend-y) * var(--bend-factor, 1))) rotate(calc((var(--bend-rotate) * var(--bend-factor, 1)) + var(--head-tilt)));
+  animation: blossom-sway 5.4s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+
+.petal {
+  position: absolute;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation:
+    petal-rise 1.15s cubic-bezier(.16, .84, .16, 1) forwards,
+    petal-breathe 5.8s ease-in-out infinite;
+}
+
+.petal.back {
+  filter: brightness(0.94) saturate(0.96);
+}
+
+.petal.mid {
+  filter: saturate(1.02);
+}
+
+.petal.front {
+  filter: brightness(1.05) saturate(1.08);
+}
+
+.petal-1 {
+  left: 14%;
+  top: 14%;
+  width: 28%;
+  height: 28%;
+  background: linear-gradient(135deg, var(--petal-6), var(--petal-3));
+  clip-path: polygon(100% 10%, 92% 100%, 0 58%);
+  animation-delay: 0.38s, 1.65s;
+}
+
+.petal-2 {
+  right: 14%;
+  top: 14%;
+  width: 28%;
+  height: 28%;
+  background: linear-gradient(225deg, var(--petal-6), var(--petal-3));
+  clip-path: polygon(0 10%, 100% 58%, 8% 100%);
+  animation-delay: 0.48s, 1.78s;
+}
+
+.petal-3 {
+  left: 29%;
+  top: 0;
+  width: 20%;
+  height: 33%;
+  background: linear-gradient(180deg, var(--petal-1), var(--petal-3));
+  clip-path: polygon(50% 0, 100% 100%, 8% 92%);
+  animation-delay: 0.58s, 1.92s;
+}
+
+.petal-4 {
+  right: 29%;
+  top: 0;
+  width: 20%;
+  height: 33%;
+  background: linear-gradient(180deg, var(--petal-1), var(--petal-3));
+  clip-path: polygon(50% 0, 92% 92%, 0 100%);
+  animation-delay: 0.66s, 2.02s;
+}
+
+.petal-5 {
+  left: 20%;
+  top: 20%;
+  width: 24%;
+  height: 32%;
+  background: linear-gradient(145deg, var(--petal-7), var(--petal-4));
+  clip-path: polygon(100% 0, 90% 100%, 0 54%);
+  animation-delay: 0.8s, 2.16s;
+}
+
+.petal-6 {
+  right: 20%;
+  top: 20%;
+  width: 24%;
+  height: 32%;
+  background: linear-gradient(215deg, var(--petal-7), var(--petal-4));
+  clip-path: polygon(0 0, 100% 54%, 10% 100%);
+  animation-delay: 0.9s, 2.28s;
+}
+
+.petal-7 {
+  left: 36%;
+  top: 6%;
+  width: 15%;
+  height: 36%;
+  z-index: 2;
+  background: linear-gradient(180deg, var(--petal-5), var(--petal-2));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  animation-delay: 0.98s, 2.36s;
+}
+
+.petal-8 {
+  left: 30%;
+  top: 26%;
+  width: 40%;
+  height: 24%;
+  background: linear-gradient(180deg, var(--petal-2), var(--petal-5));
+  clip-path: polygon(16% 0, 84% 0, 100% 72%, 70% 100%, 30% 100%, 0 72%);
+  animation-delay: 1.08s, 2.48s;
+}
+
+.petal-9 {
+  left: 10%;
+  top: 34%;
+  width: 26%;
+  height: 32%;
+  background: linear-gradient(145deg, var(--petal-3), var(--petal-5));
+  clip-path: polygon(100% 0, 78% 100%, 0 66%);
+  animation-delay: 1.14s, 2.58s;
+}
+
+.petal-10 {
+  right: 10%;
+  top: 34%;
+  width: 26%;
+  height: 32%;
+  background: linear-gradient(215deg, var(--petal-3), var(--petal-5));
+  clip-path: polygon(0 0, 100% 66%, 22% 100%);
+  animation-delay: 1.22s, 2.7s;
+}
+
+.petal-11 {
+  left: 28%;
+  top: 33%;
+  width: 22%;
+  height: 28%;
+  z-index: 3;
+  background: linear-gradient(180deg, var(--petal-6), var(--petal-4));
+  clip-path: polygon(88% 0, 100% 100%, 0 82%);
+  animation-delay: 1.28s, 2.8s;
+}
+
+.petal-12 {
+  right: 28%;
+  top: 33%;
+  width: 22%;
+  height: 28%;
+  z-index: 3;
+  background: linear-gradient(180deg, var(--petal-6), var(--petal-4));
+  clip-path: polygon(0 0, 100% 82%, 12% 100%);
+  animation-delay: 1.34s, 2.92s;
+}
+
+.petal-13 {
+  left: 39%;
+  top: 24%;
+  width: 22%;
+  height: 42%;
+  z-index: 4;
+  background: linear-gradient(180deg, var(--petal-1), var(--petal-3) 45%, var(--petal-5));
+  clip-path: polygon(50% 0, 100% 90%, 72% 100%, 28% 100%, 0 90%);
+  animation-delay: 1.42s, 3s;
+}
+
+.shard {
+  opacity: 0.72;
+  filter: brightness(1.1);
+}
+
+.shard-1 {
+  left: 34%;
+  top: 17%;
+  width: 9%;
+  height: 16%;
+  z-index: 5;
+  background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,220,209,0.2));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  animation-delay: 1.52s, 3.12s;
+}
+
+.shard-2 {
+  left: 48%;
+  top: 10%;
+  width: 7%;
+  height: 20%;
+  z-index: 5;
+  background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,228,218,0.14));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  animation-delay: 1.58s, 3.18s;
+}
+
+.shard-3 {
+  right: 35%;
+  top: 18%;
+  width: 9%;
+  height: 15%;
+  z-index: 5;
+  background: linear-gradient(180deg, rgba(255,255,255,0.82), rgba(255,220,209,0.2));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  animation-delay: 1.64s, 3.24s;
+}
+
+.core {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 12%;
+  height: 12%;
+  border-radius: 50%;
+  transform: translateX(calc(-50% + (var(--bend-x) * 0.6 * var(--bend-factor, 1)))) translateY(calc(var(--bend-y) * 0.7 * var(--bend-factor, 1))) scale(var(--core-pulse));
+  background: radial-gradient(circle, rgba(255, 248, 239, 0.96), rgba(255, 154, 138, 0.58) 40%, rgba(255, 124, 132, 0.18) 68%, transparent 78%);
+  animation: core-pulse 4.4s ease-in-out infinite;
+}
+
+.stem {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: clamp(5px, 1.2vw, 8px);
+  height: 62%;
+  transform: translateX(-50%) rotate(calc((var(--bend-rotate) * 0.38 * var(--bend-factor, 1)) + var(--stem-angle)));
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--stem-1), var(--stem-2));
+  box-shadow: 0 0 0 1px rgba(12, 45, 34, 0.38);
+  animation: stem-sway 5.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+.leaf {
+  position: absolute;
+  bottom: 18%;
+  width: 38%;
+  height: 27%;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.28));
+  transform-origin: 50% 100%;
+}
+
+.leaf-left {
+  left: 14%;
+  background: linear-gradient(135deg, var(--leaf-1), var(--leaf-2) 52%, var(--leaf-3));
+  clip-path: polygon(0 58%, 44% 16%, 100% 0, 72% 100%);
+  animation: leaf-left-wave 5.1s ease-in-out infinite;
+}
+
+.leaf-right {
+  right: 14%;
+  background: linear-gradient(225deg, #8dd6b8, var(--leaf-3) 48%, var(--leaf-4));
+  clip-path: polygon(0 0, 56% 16%, 100% 58%, 28% 100%);
+  animation: leaf-right-wave 5.4s ease-in-out infinite;
+}
+
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 226, 205, 0.72);
+  filter: blur(1px);
+  opacity: 0;
+  animation: spark-float 6s linear infinite;
+}
+
+.spark-1 {
+  margin-left: -72px;
+  animation-delay: 1.2s;
+}
+
+.spark-2 {
+  margin-left: 16px;
+  animation-delay: 2.9s;
+}
+
+.spark-3 {
+  margin-left: 80px;
+  animation-delay: 4.4s;
+}
+
+.spark-4 {
+  margin-left: -18px;
+  animation-delay: 3.6s;
+}
+
+.spark-5 {
+  margin-left: 54px;
+  animation-delay: 5.1s;
+}
+
+.flower-left {
+  --petal-3: #e88b83;
+  --petal-4: #dc7581;
+  --petal-5: #ca6074;
+}
+
+.flower-right {
+  --petal-3: #f2a58f;
+  --petal-4: #df787d;
+  --petal-5: #c95f73;
+}
+
+.ribbon {
+  position: absolute;
+  left: 50%;
+  bottom: 76px;
+  width: min(72vw, 420px);
+  height: 270px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.ribbon-loop,
+.ribbon-tail {
+  position: absolute;
+  display: block;
+  background: linear-gradient(135deg, #ff3d71 0%, #ff0f4e 44%, #ff79a0 72%, #ff164f 100%);
+  box-shadow: 0 10px 18px rgba(99, 6, 33, 0.28);
+}
+
+.ribbon-loop {
+  left: 50%;
+  width: 198px;
+  height: 24px;
+  margin-left: -99px;
+  border-radius: 999px;
+  animation: ribbon-tighten 1.2s cubic-bezier(.2, .82, .18, 1) both, ribbon-shimmer 4.8s linear infinite;
+  transform-origin: center;
+}
+
+.loop-top {
+  top: 34px;
+  --ribbon-rotate: -18deg;
+  transform: rotate(-18deg);
+  animation-delay: 0.35s, 1.8s;
+}
+
+.loop-mid {
+  top: 102px;
+  width: 214px;
+  margin-left: -107px;
+  --ribbon-rotate: 12deg;
+  transform: rotate(12deg);
+  animation-delay: 0.55s, 2s;
+}
+
+.loop-bottom {
+  top: 174px;
+  width: 176px;
+  margin-left: -88px;
+  --ribbon-rotate: -9deg;
+  transform: rotate(-9deg);
+  animation-delay: 0.75s, 2.2s;
+}
+
+.ribbon-loop::before,
+.ribbon-loop::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 24px;
+  height: 22px;
+  border-radius: 999px;
+  background: inherit;
+}
+
+.ribbon-loop::before {
+  left: -10px;
+  transform: skewX(-28deg);
+}
+
+.ribbon-loop::after {
+  right: -10px;
+  transform: skewX(28deg);
+}
+
+.ribbon-tail {
+  left: 58%;
+  top: 118px;
+  width: 210px;
+  height: 26px;
+  border-radius: 999px 12px 999px 999px;
+  clip-path: polygon(0 18%, 84% 0, 100% 50%, 78% 100%, 12% 76%);
+  transform-origin: left center;
+  animation: ribbon-unfurl 1.45s cubic-bezier(.2, .84, .16, 1) both 0.95s, ribbon-wave 5.4s ease-in-out infinite 2.5s;
+}
+
+.ribbon-tail::after {
+  content: "";
+  position: absolute;
+  right: -22px;
+  top: 1px;
+  width: 52px;
+  height: 24px;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(135deg, #ff2d66 0%, #ff80a4 52%, #ff1f58 100%);
+  clip-path: polygon(0 18%, 100% 0, 72% 100%);
+}
+
+@keyframes aura-breathe {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: translateX(-50%) scale(calc(var(--glow-boost) * 0.96));
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(calc(var(--glow-boost) * 1.06));
+  }
+}
+
+@keyframes ambient-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-12px) scale(1.05);
+  }
+}
+
+@keyframes blossom-sway {
+  0%,
+  100% {
+    transform: translateX(calc(-50% + (var(--bend-x) * var(--bend-factor, 1)))) translateY(calc(var(--bend-y) * var(--bend-factor, 1))) rotate(calc((var(--bend-rotate) * var(--bend-factor, 1)) + var(--head-tilt) - 1.2deg)) scale(0.995);
+  }
+  50% {
+    transform: translateX(calc(-50% + (var(--bend-x) * var(--bend-factor, 1)))) translateY(calc((var(--bend-y) * var(--bend-factor, 1)) - 6px)) rotate(calc((var(--bend-rotate) * var(--bend-factor, 1)) + var(--head-tilt) + 1.6deg)) scale(1.015);
+  }
+}
+
+@keyframes petal-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(54px) scale(0.72) rotate(-9deg);
+  }
+  62% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes petal-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1) rotate(-0.8deg);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.04) rotate(1.2deg);
+  }
+}
+
+@keyframes core-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: translateX(calc(-50% + (var(--bend-x) * 0.6 * var(--bend-factor, 1)))) translateY(calc(var(--bend-y) * 0.7 * var(--bend-factor, 1))) scale(calc(var(--core-pulse) * 0.95));
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(calc(-50% + (var(--bend-x) * 0.6 * var(--bend-factor, 1)))) translateY(calc(var(--bend-y) * 0.7 * var(--bend-factor, 1))) scale(calc(var(--core-pulse) * 1.08));
+  }
+}
+
+@keyframes stem-sway {
+  0%,
+  100% {
+    transform: translateX(-50%) rotate(calc((var(--bend-rotate) * 0.38 * var(--bend-factor, 1)) + var(--stem-angle) - 1deg));
+  }
+  50% {
+    transform: translateX(-50%) rotate(calc((var(--bend-rotate) * 0.38 * var(--bend-factor, 1)) + var(--stem-angle) + 1.2deg));
+  }
+}
+
+@keyframes leaf-left-wave {
+  0%,
+  100% {
+    transform: translateX(calc(var(--bend-x) * 0.16)) rotate(-10deg) translateY(0);
+  }
+  50% {
+    transform: translateX(calc(var(--bend-x) * 0.16)) rotate(-16deg) translateY(-6px);
+  }
+}
+
+@keyframes leaf-right-wave {
+  0%,
+  100% {
+    transform: translateX(calc(var(--bend-x) * 0.16)) rotate(10deg) translateY(0);
+  }
+  50% {
+    transform: translateX(calc(var(--bend-x) * 0.16)) rotate(16deg) translateY(-5px);
+  }
+}
+
+@keyframes spark-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.3);
+  }
+  18% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -170px, 0) scale(1.4);
+  }
+}
+
+@keyframes ribbon-tighten {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.2) rotate(var(--ribbon-rotate, 0deg));
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1) rotate(var(--ribbon-rotate, 0deg));
+  }
+}
+
+@keyframes ribbon-unfurl {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.12) rotate(10deg) translateX(-12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1) rotate(8deg) translateX(0);
+  }
+}
+
+@keyframes ribbon-wave {
+  0%,
+  100% {
+    transform: scaleX(1) rotate(8deg) translateY(0) skewY(0deg);
+  }
+  50% {
+    transform: scaleX(1.02) rotate(12deg) translateY(-5px) skewY(2deg);
+  }
+}
+
+@keyframes ribbon-shimmer {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 220px 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .flower-stage {
+    width: min(96vw, 420px);
+    height: min(84svh, 620px);
+  }
+
+  .flower {
+    width: min(50vw, 190px);
+    height: min(70svh, 470px);
+  }
+
+  .bloom {
+    width: 76%;
+    height: 36%;
+  }
+
+  .leaf {
+    width: 38%;
+    height: 24%;
+  }
+
+  .flower-left {
+    --base-x: -48px;
+    --base-y: 12px;
+  }
+
+  .flower-right {
+    --base-x: 48px;
+    --base-y: 16px;
+  }
+
+  .ribbon {
+    width: min(82vw, 320px);
+    height: 220px;
+    bottom: 54px;
+  }
+
+  .ribbon-loop {
+    width: 154px;
+    margin-left: -77px;
+  }
+
+  .loop-mid {
+    width: 166px;
+    margin-left: -83px;
+  }
+
+  .loop-bottom {
+    width: 142px;
+    margin-left: -71px;
+  }
+
+  .ribbon-tail {
+    left: 55%;
+    top: 98px;
+    width: 156px;
+  }
+}
+
+@media (max-width: 430px) {
+  .scene {
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .flower-stage {
+    width: 100%;
+    height: min(78svh, 540px);
+  }
+
+  .flower {
+    width: min(46vw, 152px);
+    height: min(62svh, 360px);
+  }
+
+  .bloom {
+    width: 80%;
+    height: 38%;
+  }
+
+  .back-glow {
+    width: 96vw;
+    bottom: 14%;
+  }
+
+  .flower-left {
+    --base-x: -34px;
+    --base-y: 10px;
+  }
+
+  .flower-right {
+    --base-x: 34px;
+    --base-y: 14px;
+  }
+
+  .ribbon {
+    width: min(88vw, 266px);
+    height: 182px;
+    bottom: 42px;
+  }
+
+  .ribbon-loop {
+    width: 124px;
+    height: 18px;
+    margin-left: -62px;
+  }
+
+  .ribbon-loop::before,
+  .ribbon-loop::after {
+    width: 18px;
+    height: 18px;
+  }
+
+  .loop-top {
+    top: 22px;
+  }
+
+  .loop-mid {
+    top: 70px;
+    width: 134px;
+    margin-left: -67px;
+  }
+
+  .loop-bottom {
+    top: 112px;
+    width: 116px;
+    margin-left: -58px;
+  }
+
+  .ribbon-tail {
+    top: 86px;
+    left: 54%;
+    width: 126px;
+    height: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-glow,
+  .ambient,
+  .bloom,
+  .petal,
+  .core,
+  .stem,
+  .leaf,
+  .spark {
+    animation: none !important;
+  }
+
+  .flower {
+    transform: none !important;
+  }
+}
